@@ -1,0 +1,1396 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DairyIQ — Smart Dairy Decision-Support System</title>
+<style>
+:root{
+  --bg:#070d19;--surf:#0e172a;--surf2:#142038;--surf3:#1a2946;--b:#233558;--b2:#334a78;
+  --t:#f1f5f9;--m:#94a3b8;--c:#22d3ee;--c2:#0891b2;--g:#34d399;--a:#fbbf24;--o:#fb923c;--r:#f87171;
+  --rad:12px;--shadow:0 6px 20px rgba(0,0,0,.32);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(1200px 600px at 82% -12%,#132952 0,var(--bg) 58%);
+  color:var(--t);font:14px/1.45 'Segoe UI',system-ui,-apple-system,sans-serif;
+  display:flex;height:100vh;overflow:hidden;
+}
+.mono{font-family:Consolas,'SF Mono',ui-monospace,monospace}
+:focus-visible{outline:2px solid var(--c);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+
+/* Sidebar */
+aside{
+  width:228px;flex-shrink:0;background:#091121;border-right:1px solid var(--b);
+  padding:18px 14px;display:flex;flex-direction:column;gap:6px;
+}
+.logo{font-weight:800;font-size:21px;letter-spacing:.4px;padding:0 8px 14px;border-bottom:1px solid var(--b);margin-bottom:8px}
+.logo b{color:var(--c)}
+.logo small{display:block;color:var(--m);font-size:10px;font-weight:500;letter-spacing:1.4px;margin-top:2px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav button{
+  background:none;border:1px solid transparent;color:var(--m);text-align:left;
+  padding:10px 12px;border-radius:9px;cursor:pointer;font-size:14px;font-weight:500;
+  display:flex;align-items:center;justify-content:space-between;transition:.15s;
+}
+nav button:hover{background:var(--surf);color:var(--t)}
+nav button.on{background:#122c52;color:#fff;border-color:#1e4a80;box-shadow:inset 3px 0 var(--c)}
+.badge{
+  background:var(--r);color:#06101e;font-size:11px;font-weight:700;
+  padding:1px 7px;border-radius:99px;min-width:20px;text-align:center;
+}
+.side-foot{
+  margin-top:auto;padding:10px;border-radius:9px;background:var(--surf);
+  border:1px solid var(--b);font-size:11px;color:var(--m);line-height:1.5;
+}
+
+/* Main */
+main{flex:1;overflow:auto;padding:18px 24px 32px;min-width:0}
+header{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding-bottom:14px;margin-bottom:16px;border-bottom:1px solid var(--b);
+}
+header h1{font-size:20px;font-weight:700;margin:0;flex:1;min-width:180px}
+.hdr-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.chip{
+  display:inline-flex;align-items:center;gap:7px;background:var(--surf);
+  border:1px solid var(--b);border-radius:99px;padding:5px 11px;font-size:12px;color:var(--m);
+}
+
+/* Cards & Grids */
+.card{
+  background:linear-gradient(165deg,var(--surf),var(--surf2));
+  border:1px solid var(--b);border-radius:var(--rad);padding:16px;margin-bottom:16px;
+  box-shadow:var(--shadow);
+}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card h2,.card h3{
+  margin:0;font-size:12px;color:var(--m);text-transform:uppercase;letter-spacing:1.2px;font-weight:700;
+}
+.row{display:flex;gap:16px;flex-wrap:wrap}
+.row>*{flex:1;min-width:280px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:16px}
+.kpi{
+  background:var(--surf);border:1px solid var(--b);border-radius:11px;padding:12px 14px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.kpi span{color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.9px;font-weight:600}
+.kpi b{font-size:24px;line-height:1.15}
+.kpi small{font-size:11px;color:var(--m)}
+
+/* Toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.fpill{
+  background:var(--surf);color:var(--m);border:1px solid var(--b);border-radius:99px;
+  padding:5px 11px;font-size:12px;cursor:pointer;transition:.15s;
+}
+.fpill:hover{border-color:var(--c);color:var(--t)}
+.fpill.on{background:#123458;border-color:var(--c);color:#fff;font-weight:600}
+
+/* Pills, Bars, Buttons, Inputs */
+.pill{
+  font-size:10px;padding:3px 8px;border-radius:99px;font-weight:700;letter-spacing:.7px;
+  color:#06101e;display:inline-block;white-space:nowrap;
+}
+.mut{color:var(--m)}
+.sm{font-size:12px}
+.big{font-size:19px;font-weight:700}
+.bar{height:7px;background:#081020;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;border-radius:99px;transition:width .3s}
+
+button.b,select,input{
+  background:#0a1324;color:var(--t);border:1px solid var(--b);border-radius:8px;
+  padding:7px 11px;font:inherit;font-size:13px;
+}
+button.b{cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+button.b:hover{border-color:var(--c);background:#10203a}
+button.pri{background:#0e7490;border-color:#22d3ee;color:#fff;font-weight:600}
+button.pri:hover{background:#0891b2}
+button.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--m);text-align:left;font-weight:600;padding:8px 7px;border-bottom:1px solid var(--b);white-space:nowrap}
+td{padding:7px;border-bottom:1px solid #17233d}
+tr.num-row{background:rgba(34,211,238,.09)}
+.al{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-bottom:1px solid #17233d;font-size:12.5px}
+.al:last-child{border-bottom:0}
+.al .msg{flex:1;min-width:0}
+
+/* Expandable Bayesian Calculation Box */
+.calc-item{background:#0b1426;border:1px solid var(--b);border-radius:10px;padding:12px;margin-bottom:10px}
+.calc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.calc-drawer{margin-top:12px;padding-top:12px;border-top:1px dashed var(--b2);display:none}
+.calc-drawer.open{display:block}
+.formula{
+  background:#070e1c;border:1px solid var(--b);border-left:3px solid var(--c);
+  border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:10px;overflow:auto;
+}
+.ev-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ev-tag{background:#122340;border:1px solid var(--b2);border-radius:6px;padding:2px 8px;font-size:11px}
+
+/* Charts, Forms, Logs */
+canvas{width:100%;height:155px;display:block}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.f2 label{font-size:11.5px;color:var(--m);display:flex;flex-direction:column;gap:4px;font-weight:500}
+.led{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g);display:inline-block}
+.pulse{animation:p 1.2s infinite}@keyframes p{50%{opacity:.35}}
+.log{max-height:280px;overflow:auto}
+.log div{padding:4px 0;border-bottom:1px solid #17233d;font-size:11.5px}
+pre{background:#070e1c;border:1px solid var(--b);border-radius:9px;padding:12px;overflow:auto;font-size:11.5px;line-height:1.5}
+
+/* ===== Shared clinical-flag styling (Overview + Alarm Center) ===== */
+.dchip{
+  display:inline-flex;align-items:baseline;gap:5px;border-radius:7px;padding:3px 8px;font-size:12px;
+  background:#101c33;border:1px solid var(--b2);white-space:nowrap;
+}
+.dchip b{font-weight:700}
+.dchip i{font-style:normal;color:var(--m);font-size:11px}
+.dchip.s-critical{background:rgba(248,113,113,.13);border-color:var(--r)}
+.dchip.s-critical b{color:var(--r)}
+.dchip.s-warning{background:rgba(251,146,60,.12);border-color:var(--o)}
+.dchip.s-warning b{color:var(--o)}
+.dchip.s-watch{background:rgba(251,191,36,.10);border-color:var(--a)}
+.dchip.s-watch b{color:var(--a)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.cause{
+  background:#08111f;border-left:3px solid var(--c);border-radius:6px;padding:7px 10px;
+  font-size:12.5px;line-height:1.5;margin-top:8px;
+}
+.cause b{color:var(--c)}
+.cause .nx{display:block;color:var(--m);margin-top:3px;font-size:12px}
+.fl-critical{color:var(--r)}
+.fl-warning{color:var(--o)}
+
+/* ===== Herd Overview ===== */
+.kf-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;margin-bottom:16px}
+.kf{
+  text-align:left;background:var(--surf);border:1px solid var(--b);border-top:3px solid var(--kc,var(--b));
+  border-radius:11px;padding:10px 12px;color:var(--t);font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:2px;transition:.15s;
+}
+.kf:hover{border-color:var(--c);border-top-color:var(--kc,var(--c))}
+.kf.on{background:#112a4c;border-color:var(--c);border-top-color:var(--kc,var(--c))}
+.kf span{font-size:12px;color:var(--m);font-weight:600}
+.kf b{font-size:26px;line-height:1.1;color:var(--kc,var(--t))}
+.kf small{font-size:11px;color:var(--m)}
+.kf.static{cursor:default}
+.kf.static:hover{border-color:var(--b)}
+.ov-grid{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:16px;align-items:start}
+@media(max-width:1180px){.ov-grid{grid-template-columns:1fr}}
+
+.wk-list{display:flex;flex-direction:column;gap:10px;max-height:640px;overflow:auto;padding-right:2px}
+.wk{
+  display:grid;grid-template-columns:minmax(150px,190px) minmax(0,1fr) 150px;gap:14px;
+  background:#0b1426;border:1px solid var(--b);border-left:4px solid var(--g);border-radius:10px;padding:12px;
+}
+.wk-id b{font-size:14px}
+.wk-id .pill{margin-top:6px}
+.wk-id .sm{margin-top:3px}
+.wk-risk{text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.wk-risk .num{font-size:22px;font-weight:700;line-height:1}
+.wk-risk small{color:var(--m);font-size:11px}
+.wk-risk .bar{width:100%}
+@media(max-width:760px){.wk{grid-template-columns:1fr}.wk-risk{text-align:left;align-items:flex-start}}
+.empty{padding:22px;text-align:center;color:var(--m)}
+
+.pen-h{display:flex;align-items:center;gap:10px;margin:14px 0 8px;font-size:13px;font-weight:700}
+.pen-h:first-child{margin-top:0}
+.pen-h .chips{margin-left:auto}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.tile{
+  background:var(--surf);border:1px solid var(--b);border-left:4px solid var(--g);border-radius:9px;
+  padding:9px 10px;cursor:pointer;transition:transform .12s,border-color .15s;text-align:left;
+  width:100%;color:inherit;font:inherit;
+}
+.tile:hover{border-color:var(--c);transform:translateY(-1px)}
+.tile .top{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.tile .top b{font-size:13px}
+.tile .nm{font-size:11px;color:var(--m);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:7px 0 6px}
+.tv small{display:block;font-size:9.5px;color:var(--m)}
+.tv b{font-size:13px}
+.tile .tags{font-size:10.5px;color:var(--m);min-height:15px;margin-top:5px}
+.pulse-row{display:grid;grid-template-columns:118px 1fr 34px;gap:8px;align-items:center;font-size:12px;margin-bottom:7px}
+.pulse-row .bar{margin:0}
+.callout{background:#101c33;border:1px solid var(--b2);border-left:3px solid var(--o);border-radius:8px;padding:8px 10px;font-size:12px;margin-top:10px}
+details.fold>summary{cursor:pointer;color:var(--m);font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;list-style:none}
+details.fold>summary::before{content:"▸ "}
+details.fold[open]>summary::before{content:"▾ "}
+details.fold[open]>summary{margin-bottom:10px}
+
+/* ===== Alarm Center ===== */
+.al-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.al-toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.al-toolbar input{flex:1;min-width:220px}
+.al-toolbar select{min-width:150px}
+.al-live-note{font-size:11px;color:var(--m);margin-left:auto}
+.case{
+  background:#0b1426;border:1px solid var(--b);border-left:4px solid var(--a);border-radius:11px;
+  padding:13px;margin-bottom:12px;
+}
+.case.s-critical{border-left-color:var(--r)}
+.case.s-warning{border-left-color:var(--o)}
+.case.done{opacity:.65}
+.case-h{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.case-h .who{flex:1;min-width:210px}
+.case-h .who a{color:var(--c);font-weight:800;font-size:15px;text-decoration:none}
+.case-h .who a:hover{text-decoration:underline}
+.case-h .who .sm{display:block;color:var(--m);margin-top:2px}
+.case-risk{min-width:150px}
+.case-risk .sm{display:flex;justify-content:space-between;color:var(--m)}
+.case-btns{display:flex;gap:6px;flex-wrap:wrap}
+.vit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(124px,1fr));gap:8px;margin:12px 0}
+.vit{background:#101c33;border:1px solid #1d2d4d;border-radius:8px;padding:7px 9px}
+.vit small{display:block;font-size:10.5px;color:var(--m)}
+.vit b{font-size:16px}
+.vit .lim{display:block;font-size:10.5px;color:var(--m);margin-top:2px}
+.vit.f-critical{border-color:var(--r);background:rgba(248,113,113,.10)}
+.vit.f-warning{border-color:var(--o);background:rgba(251,146,60,.09)}
+.alm{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid #17233d;font-size:12.5px}
+.alm .body{flex:1;min-width:0}
+.alm .body .sub{display:block;color:var(--m);font-size:11.5px;margin-top:2px}
+.alm .meta{color:var(--m);font-size:11px;white-space:nowrap;text-align:right}
+.alm .acts{display:flex;gap:5px}
+.case-h2{font-size:11.5px;color:var(--m);font-weight:700;margin:12px 0 2px}
+.checks{margin:6px 0 0;padding-left:18px;font-size:12.5px}
+.checks li{margin-bottom:3px}
+.al-table-wrap{overflow:auto;border:1px solid var(--b);border-radius:11px}
+.al-table{min-width:900px}
+.al-table th{background:#111e34;padding:10px}
+.al-table a{color:var(--c);font-weight:700;text-decoration:none}
+.note{font-size:11px;color:var(--m);margin-top:8px}
+
+/* ===== Herd Overview v2 ===== */
+.sec{margin-bottom:24px}
+.sec-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec-h .t{margin:0;font-size:16px;font-weight:700;color:var(--t)}
+.sec-h .sub{color:var(--m);font-size:12.5px;margin-top:2px}
+.sec-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sens-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:12px}
+.sc{background:linear-gradient(165deg,var(--surf),var(--surf2));border:1px solid var(--b);border-top:2px solid var(--b2);border-radius:11px;padding:12px 14px 8px}
+.sc.ok{border-top-color:var(--g)}
+.sc.f-warning{border-top-color:var(--o)}
+.sc.f-critical{border-top-color:var(--r)}
+.sc-top{font-size:12px;color:var(--m);font-weight:600}
+.sc-val{font-size:27px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2;margin-top:3px}
+.sc-val small{font-size:12px;color:var(--m);font-weight:500;margin-left:4px}
+.sc-sub{font-size:11px;color:var(--m);min-height:32px;margin:2px 0 4px;line-height:1.4}
+.ov-tools{align-items:center}
+.sdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.fpill b{margin-left:3px;color:var(--t)}
+.pen{background:linear-gradient(165deg,var(--surf),#0c1528);border:1px solid var(--b);border-radius:var(--rad);padding:14px;margin-bottom:14px}
+.pen-hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding-bottom:12px;margin-bottom:12px;border-bottom:1px solid var(--b)}
+.pen-t{display:flex;align-items:baseline;gap:8px}
+.pen-t b{font-size:15px}
+.pen-env{margin-left:auto;font-size:11.5px;color:var(--m);display:flex;align-items:center;gap:6px}
+.cow-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.cow{
+  text-align:left;color:inherit;font:inherit;cursor:pointer;width:100%;
+  background:#0b1426;border:1px solid var(--b);border-left:4px solid var(--sc,var(--g));border-radius:10px;padding:11px 12px 9px;
+  transition:border-color .15s,background .15s;
+}
+.cow:hover{border-color:var(--c);background:#0e1a31}
+.cow-top{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.cow-top b{font-size:14px}
+.cow-top .nm{display:block;font-size:11.5px;color:var(--m)}
+.cow-main{display:flex;align-items:baseline;gap:6px;margin:8px 0 2px}
+.cow-main .mv{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.cow-main .mu{font-size:11px;color:var(--m)}
+.cow-vit{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;padding-top:7px;border-top:1px solid #17233d}
+.cow-vit small{display:block;font-size:10px;color:var(--m)}
+.cow-vit b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.cow-foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;padding-top:6px;border-top:1px solid #17233d}
+.cow-foot .go{color:var(--c);font-weight:600}
+.cow:hover .go{text-decoration:underline}
+.cow em{font-style:normal;font-weight:700}
+.focusbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#0f2a4a;border:1px solid #1e4a80;border-radius:9px;padding:8px 12px;margin-bottom:12px;font-size:13px}
+.case.s-normal{border-left-color:var(--g)}
+
+/* ===== Problem-statement alignment ===== */
+.cow-vit{grid-template-columns:repeat(5,1fr)}
+.bn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.qc,.kvc{background:linear-gradient(165deg,var(--surf),var(--surf2));border:1px solid var(--b);border-top:2px solid var(--c2);border-radius:11px;padding:12px 14px}
+.qc-t{font-size:12px;color:var(--m);font-weight:600}
+.qc-l{font-size:11.5px;margin-top:4px;color:var(--t);min-height:32px}
+.qc-v{font-size:28px;font-weight:700;color:var(--c);font-variant-numeric:tabular-nums;line-height:1.2}
+.qc-s{font-size:11.5px;color:var(--m);margin-top:4px}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:12px;padding:4px 0;border-bottom:1px solid #17233d}
+.kv:last-child{border-bottom:0}
+.kv span{color:var(--m)}
+.kv b{font-weight:600;text-align:right}
+.kv b.bad{color:var(--o)}
+.ctx,.bn-ev{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.ctx span,.bn-ev .ev{font-size:11.5px;color:var(--m);background:#101c33;border:1px solid #1d2d4d;border-radius:6px;padding:2px 8px}
+.bn-ev .ev b{color:var(--t);font-weight:600}
+.bn-ev .ev.bad{border-color:var(--o);background:rgba(251,146,60,.10)}
+.bn-ev .ev.bad b{color:#fdba74}
+.acts-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.actchip{font-size:12px;border-radius:7px;padding:4px 10px;border:1px solid var(--b2);background:#101c33}
+.actchip b{margin-right:4px}
+.a-vet{border-color:var(--r);background:rgba(248,113,113,.10)}
+.a-mgmt{border-color:var(--o);background:rgba(251,146,60,.10)}
+.a-mon{border-color:var(--a);background:rgba(251,191,36,.08)}
+.a-ok{border-color:var(--g);background:rgba(52,211,153,.08)}
+
+@media (max-width:860px){
+  body{flex-direction:column;height:auto;overflow:auto}
+  aside{width:100%;border-right:0;border-bottom:1px solid var(--b);padding:12px}
+  nav{flex-direction:row;flex-wrap:wrap}
+  .side-foot{display:none}
+  main{overflow:visible;padding:14px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<aside aria-label="Primary Navigation">
+  <div class="logo">Dairy<b>IQ</b><small>SMART DAIRY DECISION SUPPORT</small></div>
+  <nav>
+    <button data-v="overview" class="on"><span>Herd Overview</span></button>
+    <button data-v="cow"><span>Cow Profiles</span></button>
+    <button data-v="alerts"><span>Alarm Center</span><span id="alBadge" class="badge" style="display:none">0</span></button>
+    <button data-v="bayes"><span>Bayesian Lab</span></button>
+    <button data-v="gateway"><span>IoT Gateway</span></button>
+  </nav>
+  <div class="side-foot">
+    <strong style="color:var(--t)">Exact BN Engine</strong><br>
+    7-node probabilistic model<br>
+    Core + Context determinants<br>
+    Live enumeration trace enabled<br>
+    Prototype · hypothetical data
+  </div>
+</aside>
+
+<main>
+  <header>
+    <h1 id="title">Herd Overview</h1>
+    <div class="hdr-meta">
+      <span id="gwled" class="chip mono" aria-live="polite"><i class="led"></i><span id="gwtxt">Connecting...</span></span>
+      <button class="b sm" id="mute" aria-pressed="false">Alarm sound: ON</button>
+      <span class="chip mono" id="clock"></span>
+    </div>
+  </header>
+  <div id="view" aria-live="polite"></div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),
+api=(u,o)=>fetch(u,o).then(r=>r.json()),
+post=(u,b)=>api(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+
+const COL={NORMAL:'#34d399',WATCH:'#fbbf24','AT RISK':'#fb923c',CRITICAL:'#f87171',critical:'#f87171',warning:'#fb923c',watch:'#fbbf24',normal:'#34d399'};
+const tm=t=>t?new Date(t*1000).toLocaleTimeString():'-',
+pc=v=>v==null?'-':(v*100).toFixed(1)+'%',
+pc0=v=>v==null?'-':(v*100).toFixed(0)+'%',
+f1=v=>v==null?'-':(+v).toFixed(1),
+pill=s=>`<span class="pill" style="background:${COL[s]||'#64748b'}">${String(s).toUpperCase()}</span>`,
+esc=s=>String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])),
+num=v=>(v==null||v==='')?null:+v;
+
+let view='overview',cur=null,FLEET=[],ACT=[],muted=false,lastCrit=0,built='';
+let filterStatus='ALL',searchQ='',sortBy='risk',groupBy='pen';
+let alSort='priority',alSearch='',alSeverity='ALL',alView='cow',alFocus=null,graphMetric='temp',alAction='ALL';
+let QUERIES=[];
+let PARAMS=null;
+const OPEN_CALCS=new Set();
+const OPEN_CASES=new Set();
+const CASEIDS={};
+
+const CFGK=['temp_high','fever','feed_low','act_low','rum_low','milk_drop','thi_max','offline_s','protein_low','late_day'],
+CFGL={
+  temp_high:'High temp (°C)',fever:'Fever (°C)',feed_low:'Low feed (kg)',
+  act_low:'Low activity idx',rum_low:'Low rumination (min)',milk_drop:'Milk drop frac',
+  thi_max:'Heat THI max',offline_s:'Offline after (s)',protein_low:'Low ration protein (%)',late_day:'Late lactation from (day)'
+};
+
+/* ================= Clinical helpers (shared by Overview + Alarm Center) ================= */
+const thiOf=(t,h)=>(t!=null&&h!=null)?(0.8*t+(h/100)*(t-14.4)+46.4):null;
+const SEVRANK={critical:0,warning:1,watch:2};
+const STATRANK={CRITICAL:0,'AT RISK':1,WATCH:2,NORMAL:3};
+const sevOf=s=>s==='critical'?'critical':s==='warning'?'warning':'watch';
+
+/* One list of vital signs per cow, each compared with that cow's own limits. */
+function vitals(c){
+  const l=c.last||{},cf=c.cow.cfg||{},base=num(c.cow.baseline_milk);
+  const T=num(l.temp_c),F=num(l.feed_kg),M=num(l.milk_l),R=num(l.rumination),A=num(l.activity),
+        H=thiOf(num(l.env_temp),num(l.humidity));
+  const th=num(cf.temp_high),fv=num(cf.fever),fl=num(cf.feed_low),al=num(cf.act_low),rl=num(cf.rum_low),
+        md=num(cf.milk_drop),tx=num(cf.thi_max);
+  const drop=(base&&M!=null)?Math.max(0,(base-M)/base):null;
+  const fmt=(v,d=1,u='')=>v==null?'–':v.toFixed(d)+u;
+  return [
+    {k:'temp',label:'Body temp',txt:fmt(T,1,' °C'),lim:`High ≥ ${th??'–'} · fever ≥ ${fv??'–'}`,
+      flag:T==null?null:(fv!=null&&T>=fv)?'critical':(th!=null&&T>=th)?'warning':null,
+      tag:(fv!=null&&T!=null&&T>=fv)?'Fever':'High temp'},
+    {k:'feed',label:'Feed intake',txt:fmt(F,1,' kg'),lim:`Minimum ${fl??'–'} kg`,
+      flag:(F!=null&&fl!=null&&F<fl)?'warning':null,tag:'Low feed'},
+    {k:'milk',label:'Milk yield',txt:fmt(M,1,' L'),
+      lim:base?`Baseline ${base} L${drop!=null?` · now −${(drop*100).toFixed(0)}%`:''}`:'No baseline',
+      flag:(drop!=null&&md!=null&&drop>=md)?(drop>=md*2?'critical':'warning'):null,
+      tag:drop!=null?`Milk −${(drop*100).toFixed(0)}%`:'Milk drop'},
+    {k:'rum',label:'Rumination',txt:fmt(R,0,' min'),lim:`Minimum ${rl??'–'} min`,
+      flag:(R!=null&&rl!=null&&R<rl)?'warning':null,tag:'Low rumination'},
+    {k:'act',label:'Activity',txt:fmt(A,0),lim:`Minimum ${al??'–'}`,
+      flag:(A!=null&&al!=null&&A<al)?'warning':null,tag:'Low activity'},
+    {k:'thi',label:'Heat index (THI)',txt:fmt(H,1),lim:`Stress at ≥ ${tx??'–'}`,
+      flag:(H!=null&&tx!=null&&H>=tx)?'warning':null,tag:'Heat stress'},
+    {k:'health',label:'Health symptoms',txt:l.health_s||'–',lim:'Abnormal → vet examination',flag:l.health_s==='Abnormal'?'warning':null,tag:'Abnormal health'},
+    {k:'protein',label:'Ration protein',txt:fmt(num(l.protein_pct),1,' %'),lim:`Minimum ${num(cf.protein_low)??'–'} %`,
+      flag:(num(l.protein_pct)!=null&&num(cf.protein_low)!=null&&num(l.protein_pct)<num(cf.protein_low))?'warning':null,tag:'Low protein'}
+  ];
+}
+/* Flagged vitals + offline, as chips data */
+function drivers(c){
+  const d=vitals(c).filter(v=>v.flag);
+  if(c.offline)d.push({k:'offline',tag:'Sensor offline',txt:'no data',lim:'',flag:'warning'});
+  const l=c.last||{};
+  if(!d.length&&(l.p_red||0)>=.5)d.push({k:'bayes',tag:'Model risk',txt:pc0(l.p_red),lim:'',flag:(l.p_red>=.75?'critical':'warning')});
+  return d;
+}
+const KWHY={
+  temp:'Body temperature is above this cow’s limit.',
+  thi:'Heat and humidity in the barn are high enough to stress cattle.',
+  feed:'The cow is eating less than her minimum.',
+  milk:'Milk yield has fallen below her own baseline.',
+  rum:'The cow is ruminating less than normal.',
+  act:'Activity is below this cow’s normal range.',
+  offline:'No recent data has arrived from this cow’s sensor.',
+  bayes:'Several signals together push the model’s risk of reduced milk above the limit.',
+  other:'A monitored value crossed its alert rule.'
+};
+const KCHECK={
+  temp:'Re-measure body temperature; check appetite, hydration, udder and any discharge.',
+  thi:'Check fans, shade, sprinklers and clean water in the pen.',
+  feed:'Check ration quality, trough access and appetite.',
+  milk:'Check the milking record, udder and milk appearance; compare with feed intake.',
+  rum:'Watch cud chewing; check rumen fill and manure.',
+  act:'Observe gait and posture for lameness or illness.',
+  offline:'Check collar fit, battery, ESP32 power and Wi-Fi/MQTT before judging the animal.',
+  bayes:'Open the cow profile and review feed, temperature and health together.',
+  other:'Open the cow profile and verify the source reading.'
+};
+const KNAME={temp:'Fever / high temp',feed:'Low feed',milk:'Milk drop',rum:'Low rumination',act:'Low activity',thi:'Heat stress',offline:'Sensor offline',bayes:'Model risk'};
+Object.assign(KWHY,{health:'Health indicators are abnormal for this cow.',protein:'The ration protein is below the minimum for this cow.'});
+Object.assign(KCHECK,{health:'Examine the cow clinically: udder, gait, appetite, manure and body condition.',protein:'Review the ration formulation and protein supplementation with the nutritionist.'});
+Object.assign(KNAME,{health:'Abnormal health',protein:'Low ration protein'});
+const alKind=t=>{
+  t=String(t||'').toLowerCase();
+  if(t.includes('offline'))return 'offline';
+  if(t.includes('bayes')||t.includes('risk')||t.includes('multi'))return 'bayes';
+  if(t.includes('protein'))return 'protein';
+  if(t.includes('health')||t.includes('symptom'))return 'health';
+  if(t.includes('thi')||t.includes('heat'))return 'thi';
+  if(t.includes('fever')||t.includes('temp'))return 'temp';
+  if(t.includes('feed'))return 'feed';
+  if(t.includes('milk'))return 'milk';
+  if(t.includes('rum'))return 'rum';
+  if(t.includes('act'))return 'act';
+  return 'other';
+};
+/* Combine the flagged signals into a plain-language "most likely cause" (decision support, not a diagnosis). */
+function synth(keys,c){
+  const f=keys instanceof Set?keys:new Set(keys),L=[];
+  if(f.has('offline'))L.push('The sensor may be faulty or disconnected — confirm the device before judging the cow’s health.');
+  if(f.has('temp')&&f.has('thi'))L.push('Heat stress is likely: high barn THI together with raised body temperature. Fix cooling first, then recheck the cow.');
+  else if(f.has('temp')&&(f.has('feed')||f.has('milk')))L.push('Raised temperature with lower feed intake or milk yield — possible infection or systemic illness (for example mastitis or metritis). Needs a clinical examination.');
+  else if(f.has('temp'))L.push('Raised body temperature on its own — recheck it; consider early infection or heat load.');
+  else if(f.has('thi'))L.push('Barn heat load is high but the cow has no fever yet — improve cooling before feed intake and milk start to fall.');
+  if(f.has('health'))L.push('Health indicators are abnormal — a veterinary examination is advised to look for illness such as mastitis, lameness or a digestive disorder.');
+  if(f.has('feed')&&f.has('rum'))L.push('Low feed intake with low rumination — possible digestive or metabolic problem (for example acidosis or ketosis).');
+  else if(f.has('feed')&&!f.has('temp'))L.push('Low feed intake — check ration, trough access and appetite.');
+  if(f.has('protein'))L.push('Ration protein is below the minimum — nutrition may be limiting milk production; review the ration.');
+  if(f.has('milk')&&!f.has('temp')&&!f.has('feed')&&!f.has('health'))L.push('Milk drop while other vitals look normal — check the udder, milking routine and lactation stage.');
+  if(f.has('act')&&!f.has('rum'))L.push('Low activity — check for lameness or early illness.');
+  if(f.has('milk')&&c&&num(c.cow.lactation_day)!=null&&num(c.cow.cfg?.late_day)!=null&&num(c.cow.lactation_day)>=num(c.cow.cfg.late_day))L.push('The cow is in late lactation, so part of the milk decline can be physiological.');
+  if(!L.length)L.push(f.size?'Combined model risk is elevated — review the cow profile.':'All monitored readings are within this cow’s limits. No action needed.');
+  const order=['temp','health','thi','feed','protein','milk','rum','act','offline','bayes'];
+  const checks=order.filter(k=>f.has(k)).map(k=>KCHECK[k]);
+  return {cause:L.join(' '),checks:checks.length?checks:[f.size?KCHECK.bayes:'Routine observation at the next round.']};
+}
+/* The seven Bayesian-network variables for one cow, derived from its latest reading and its own limits. */
+const BN_BAD={Feed:'Low',Temp:'High',Health:'Abnormal',Milk:'Reduced',Env:'Stress',Nutri:'Poor',Stage:'Late'};
+function bnState(c){
+  const l=c.last||{},cf=c.cow.cfg||{},V=Object.fromEntries(vitals(c).map(v=>[v.k,v]));
+  const thi=thiOf(num(l.env_temp),num(l.humidity)),pr=num(l.protein_pct),ld=num(c.cow.lactation_day);
+  return {
+    Feed:l.feed_s||(V.feed.flag?'Low':'Normal'),
+    Temp:l.temp_s||(V.temp.flag?'High':'Normal'),
+    Health:l.health_s||'Normal',
+    Milk:l.milk_s||(V.milk.flag?'Reduced':'Normal'),
+    Env:(thi!=null&&num(cf.thi_max)!=null&&thi>=num(cf.thi_max))?'Stress':'Comfort',
+    Nutri:(pr!=null&&num(cf.protein_low)!=null&&pr<num(cf.protein_low))?'Poor':'Adequate',
+    Stage:(ld!=null&&num(cf.late_day)!=null&&ld>=num(cf.late_day))?'Late':'EarlyMid'
+  };
+}
+/* Farmer guidance from the problem statement: closer monitoring, veterinary examination, management intervention. */
+function actionsOf(keys,sev){
+  const f=keys instanceof Set?keys:new Set(keys),out=[],mg=[];
+  const vet=f.has('temp')||f.has('health')||sev==='critical'||(f.has('milk')&&(f.has('feed')||f.has('rum')));
+  if(f.has('thi'))mg.push('improve barn cooling');
+  if(f.has('feed')||f.has('protein'))mg.push('review ration and feeding');
+  if(f.has('offline'))mg.push('repair sensor or gateway');
+  if(vet)out.push({k:'vet',label:'Veterinary examination',why:'Clinical signs or combined risk need an examination.'});
+  if(mg.length)out.push({k:'mgmt',label:'Management intervention',why:mg.join('; ')+'.'});
+  if(!vet&&f.size)out.push({k:'mon',label:'Closer monitoring',why:'Re-check at the next round and watch the trend.'});
+  return out;
+}
+const cowKeys=(c,alerts)=>{
+  const s=new Set(drivers(c).map(d=>d.k));
+  (alerts||[]).forEach(a=>{const k=alKind(a.type);if(k!=='other')s.add(k)});
+  return s;
+};
+const dchip=d=>`<span class="dchip s-${d.flag||'watch'}"><b>${esc(d.tag)}</b> ${esc(d.txt)}${d.lim?` <i>${esc(d.lim.split(' · ')[0])}</i>`:''}</span>`;
+
+/* ---- Client-side Exact Bayesian Enumeration (mirrors bayes.py 1:1) ---- */
+const BN_VARS=['Env','Nutri','Stage','Feed','Temp','Health','Milk'];
+const BN_CORE=['Feed','Temp','Health','Milk'];
+const BN_STATES={
+  Env:['Stress','Comfort'],Nutri:['Poor','Adequate'],Stage:['Late','EarlyMid'],
+  Feed:['Low','Normal'],Temp:['High','Normal'],Health:['Abnormal','Normal'],Milk:['Reduced','Normal']
+};
+function _p(x,c){return c?x:(1-x)}
+function bnJoint(a,P){
+  let p=_p(P.pE,a.Env==='Stress')*_p(P.pN,a.Nutri==='Poor')*_p(P.pS,a.Stage==='Late');
+  p*=_p(a.Nutri==='Poor'?P.f_P:P.f_A,a.Feed==='Low');
+  p*=_p(a.Env==='Stress'?P.t_S:P.t_C,a.Temp==='High');
+  p*=_p(P['h_'+a.Feed[0]+a.Temp[0]],a.Health==='Abnormal');
+  const key='m_'+(a.Health==='Abnormal'?'A':'N')+(a.Stage==='Late'?'L':'O');
+  return p*_p(P[key],a.Milk==='Reduced');
+}
+function bnTrace(query,state,evidence,P){
+  if(!P)return null;
+  const ev={};
+  Object.entries(evidence||{}).forEach(([k,v])=>{if(v&&BN_STATES[k])ev[k]=v});
+  const g=new Map();
+  (function walk(idx,assign){
+    if(idx===BN_VARS.length){
+      const j=bnJoint(assign,P);
+      const k=BN_CORE.map(v=>assign[v]).join('|');
+      g.set(k,(g.get(k)||0)+j);
+      return;
+    }
+    const v=BN_VARS[idx];
+    const opts=ev[v]?[ev[v]]:BN_STATES[v];
+    for(const val of opts){assign[v]=val;walk(idx+1,assign)}
+  })(0,{});
+  const rows=[];
+  for(const [k,j] of g.entries()){
+    const vals=k.split('|'),assign={};
+    BN_CORE.forEach((v,i)=>assign[v]=vals[i]);
+    rows.push({assign,joint:j,num:assign[query]===state});
+  }
+  const den=rows.reduce((s,r)=>s+r.joint,0);
+  const num=rows.reduce((s,r)=>s+(r.num?r.joint:0),0);
+  return {rows,num,den,value:den?num/den:0,ev};
+}
+function renderTraceHTML(tr,queryLabel,evidence){
+  if(!tr)return '<div class="mut">Loading Bayesian parameters...</div>';
+  const evPairs=Object.entries(evidence||tr.ev||{}).filter(([,v])=>v);
+  return `
+    <div class="ev-tags">
+      <span class="mut" style="font-size:11px;align-self:center">Evidence:</span>
+      ${evPairs.length?evPairs.map(([k,v])=>`<span class="ev-tag"><b>${k}</b> = ${v}</span>`).join(''):'<span class="ev-tag">No evidence (prior)</span>'}
+    </div>
+    <div class="formula mono">
+      <div><b>${queryLabel}</b> = &Sigma; P(query, evidence, hidden) / &Sigma; P(evidence, hidden)</div>
+      <div style="margin-top:4px;color:var(--c)">= ${tr.num.toFixed(6)} / ${tr.den.toFixed(6)} = <b>${(tr.value*100).toFixed(2)}%</b></div>
+    </div>
+    <div style="overflow:auto">
+      <table class="mono">
+        <thead><tr><th>Feed</th><th>Temp</th><th>Health</th><th>Milk</th><th>Joint P (marg. context)</th><th>Role</th></tr></thead>
+        <tbody>
+          ${tr.rows.map(r=>`<tr class="${r.num?'num-row':''}">
+            <td>${r.assign.Feed}</td><td>${r.assign.Temp}</td><td>${r.assign.Health}</td><td>${r.assign.Milk}</td>
+            <td>${r.joint.toFixed(6)}</td>
+            <td>${r.num?'<b style="color:var(--c)">Numerator &amp; Denom</b>':'<span class="mut">Denominator</span>'}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+function toggleCalc(id){
+  const el=document.getElementById('dr_'+id),btn=document.getElementById('bt_'+id);
+  if(!el)return;
+  const open=el.classList.toggle('open');
+  if(open)OPEN_CALCS.add(id);else OPEN_CALCS.delete(id);
+  if(btn){btn.setAttribute('aria-expanded',open?'true':'false');btn.textContent=open?'Hide calculation ▲':'Show calculation ▼'}
+}
+
+/* ---- Charts ---- */
+function chart(cv,series,o={}){
+  const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return;
+  cv.width=w*d;cv.height=h*d;
+  const g=cv.getContext('2d');g.scale(d,d);
+  const lines=o.lines||[],all=series.flatMap(s=>s.data.filter(v=>v!=null));
+  if(!all.length)return;
+  let mn=o.min??Math.min(...all,...lines.map(l=>l.y)),mx=o.max??Math.max(...all,...lines.map(l=>l.y));
+  if(mn===mx){mn-=1;mx+=1}
+  const pd=(mx-mn)*.08;
+  if(o.min==null)mn-=pd;if(o.max==null)mx+=pd;
+  const L=36,X=(i,n)=>L+i*(w-L-6)/Math.max(n-1,1),Y=v=>h-8-(v-mn)*(h-16)/(mx-mn);
+  g.font='10px Consolas';g.fillStyle='#94a3b8';g.strokeStyle='#1f2d4d';
+  for(let k=0;k<4;k++){
+    const v=mn+(mx-mn)*k/3,y=Y(v);
+    g.beginPath();g.moveTo(L,y);g.lineTo(w,y);g.stroke();
+    g.fillText(v.toFixed(o.dec??1),0,y+3);
+  }
+  lines.forEach(l=>{
+    g.setLineDash([4,4]);g.strokeStyle=l.c;
+    g.beginPath();g.moveTo(L,Y(l.y));g.lineTo(w,Y(l.y));g.stroke();g.setLineDash([]);
+  });
+  series.forEach(s=>{
+    g.strokeStyle=s.c;g.lineWidth=2;g.beginPath();let st=0;
+    s.data.forEach((v,i)=>{if(v==null)return;const x=X(i,s.data.length),y=Y(v);st?g.lineTo(x,y):g.moveTo(x,y);st=1});
+    g.stroke();
+    if(o.fill){
+      g.lineTo(X(s.data.length-1,s.data.length),Y(mn));g.lineTo(L,Y(mn));
+      g.fillStyle=s.c+'24';g.fill();
+    }
+  });
+}
+const spark=(id,d,c)=>{const cv=document.getElementById(id);if(cv)chart(cv,[{data:d,c}],{fill:1})};
+
+/* ---- Navigation & Audio ---- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{if(b.dataset.v==='alerts')alFocus=null;go(b.dataset.v)});
+$('#mute').onclick=()=>{
+  muted=!muted;
+  $('#mute').textContent='Alarm sound: '+(muted?'OFF':'ON');
+  $('#mute').setAttribute('aria-pressed',muted?'true':'false');
+};
+function beep(){
+  try{
+    const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();
+    o.connect(g);g.connect(a.destination);o.type='square';o.frequency.value=880;g.gain.value=.05;
+    o.start();o.stop(a.currentTime+.25);
+  }catch(e){}
+}
+function go(v,cow){
+  view=v;if(cow)cur=cow;built='';
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  $('#title').textContent={overview:'Herd Overview',cow:'Cow Profile & Monitoring',alerts:'Alarm Center',bayes:'Bayesian Risk Lab',gateway:'IoT Gateway'}[v];
+  refresh();
+}
+setInterval(()=>$('#clock').textContent=new Date().toLocaleString(),1000);
+
+/* ---- Main Refresh Loop ---- */
+async function refresh(){
+  if(!PARAMS){try{const bd=await api('/api/bayes');PARAMS=bd.params;QUERIES=bd.queries||[]}catch(e){}}
+  FLEET=await api('/api/fleet');
+  if(!cur&&FLEET.length)cur=FLEET[0].cow.id;
+  updateHist();
+  const gw=await api('/api/gateway'),age=gw.last?Date.now()/1000-gw.last:1e9;
+  $('#gwtxt').textContent=`${gw.rate} msg/min · ${gw.total} pkts · sim ${gw.sim?'ON':'OFF'}`;
+  const led=$('#gwled .led');
+  led.style.background=age<15?'#34d399':'#fbbf24';
+  led.className='led'+(age<15?' pulse':'');
+
+  const act=await api('/api/alerts?status=active');
+  ACT=act;
+  const badge=$('#alBadge');
+  badge.style.display=act.length?'inline-block':'none';
+  badge.textContent=act.length;
+
+  const crit=act.filter(a=>a.severity==='critical'&&a.status==='open'),mx=Math.max(0,...crit.map(a=>a.id));
+  if(mx>lastCrit){if(lastCrit&&!muted)beep();lastCrit=mx}
+  ({overview:ovr,cow:cowV,alerts:alV,bayes:bayV,gateway:()=>gwV(gw)})[view]();
+}
+setInterval(refresh,2000);
+
+/* =====================================================================
+   HERD OVERVIEW — live sensor parameters first, then cows by pen with live graphs.
+   Clicking a cow opens its alarms and vet suggestions in the Alarm Center.
+   ===================================================================== */
+const SENS=[
+  {k:'temp',label:'Body temperature',unit:'°C',d:1,get:l=>num(l.temp_c)},
+  {k:'act',label:'Activity index',unit:'',d:0,get:l=>num(l.activity)},
+  {k:'rum',label:'Rumination',unit:' min',d:0,get:l=>num(l.rumination)},
+  {k:'feed',label:'Feed intake',unit:' kg',d:1,get:l=>num(l.feed_kg)},
+  {k:'milk',label:'Milk yield',unit:' L',d:1,get:l=>num(l.milk_l),sum:true},
+  {k:'health',label:'Health symptoms',unit:'',d:0,get:l=>l.health_s==null?null:(l.health_s==='Abnormal'?1:0),count:true},
+  {k:'env',label:'Ambient temperature',unit:'°C',d:1,get:l=>num(l.env_temp),bn:true},
+  {k:'rh',label:'Humidity',unit:'%',d:0,get:l=>num(l.humidity),bn:true},
+  {k:'thi',label:'Heat index (THI)',unit:'',d:1,get:l=>thiOf(num(l.env_temp),num(l.humidity))},
+  {k:'protein',label:'Ration protein',unit:'%',d:1,get:l=>num(l.protein_pct)},
+  {k:'risk',label:'Reduced-milk risk',unit:'%',d:0,get:l=>l.p_red==null?null:l.p_red*100}
+];
+const GM=[['temp','Temp'],['feed','Feed'],['milk','Milk'],['rum','Rumination'],['act','Activity'],['risk','Risk']];
+
+/* Rolling history, filled on every refresh so graphs stay live even when other pages are open. */
+const HIST={t:0,herd:{},cow:{}};
+function updateHist(){
+  if(Date.now()-HIST.t<900)return;
+  HIST.t=Date.now();
+  const push=(o,k,v)=>{const a=(o[k]=o[k]||[]);a.push(v);if(a.length>60)a.shift()};
+  FLEET.forEach(c=>{
+    const o=(HIST.cow[c.cow.id]=HIST.cow[c.cow.id]||{});
+    if(!o.temp&&c.spark&&c.spark.length)o.temp=c.spark.map(s=>num(s.temp_c));
+    SENS.forEach(s=>push(o,s.k,s.get(c.last||{},c)));
+  });
+  SENS.forEach(s=>{
+    const v=FLEET.map(c=>s.get(c.last||{},c)).filter(x=>x!=null),t=v.reduce((a,b)=>a+b,0);
+    push(HIST.herd,s.k,v.length?(s.sum?t:t/v.length):null);
+  });
+}
+function sflag(c,k){
+  const l=c.last||{};
+  if(['temp','act','rum','feed','milk','thi','health','protein'].includes(k))return vitals(c).find(v=>v.k===k)?.flag||null;
+  if(k==='protein'){const p=num(l.protein_pct),m=num(c.cow.cfg?.protein_low);return(p!=null&&m!=null&&p<m)?'warning':null}
+  if(k==='risk')return l.p_red>=.75?'critical':l.p_red>=.5?'warning':null;
+  return null;
+}
+function glines(c,k){
+  const cf=c.cow.cfg||{},base=num(c.cow.baseline_milk),md=num(cf.milk_drop);
+  const L={
+    temp:[[cf.temp_high,'#fbbf24'],[cf.fever,'#f87171']],
+    feed:[[cf.feed_low,'#fb923c']],
+    milk:[[base&&md!=null?base*(1-md):null,'#fb923c']],
+    rum:[[cf.rum_low,'#fb923c']],
+    act:[[cf.act_low,'#fb923c']],
+    risk:[[50,'#fb923c'],[75,'#f87171']]
+  }[k]||[];
+  return L.map(([y,c])=>({y:num(y),c})).filter(l=>l.y!=null&&isFinite(l.y));
+}
+function mini(cv,data,color,lines=[]){
+  if(!cv)return;
+  const d=devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  if(!w||!h)return;
+  cv.width=w*d;cv.height=h*d;
+  const g=cv.getContext('2d');g.scale(d,d);
+  const pts=data.filter(v=>v!=null);
+  if(pts.length<2){g.fillStyle='#53648a';g.font='10px Consolas';g.fillText('collecting live data…',2,h/2+3);return}
+  let mn=Math.min(...pts,...lines.map(l=>l.y)),mx=Math.max(...pts,...lines.map(l=>l.y));
+  if(mn===mx){mn-=1;mx+=1}
+  const pad=(mx-mn)*.12;mn-=pad;mx+=pad;
+  const n=data.length,X=i=>2+i*(w-4)/Math.max(n-1,1),Y=v=>h-3-(v-mn)*(h-6)/(mx-mn);
+  lines.forEach(l=>{g.setLineDash([3,3]);g.strokeStyle=l.c+'aa';g.lineWidth=1;g.beginPath();g.moveTo(0,Y(l.y));g.lineTo(w,Y(l.y));g.stroke()});
+  g.setLineDash([]);
+  let lastI=-1;
+  g.beginPath();let st=0;
+  data.forEach((v,i)=>{if(v==null)return;st?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v));st=1;lastI=i});
+  g.strokeStyle=color;g.lineWidth=1.8;g.lineJoin='round';g.stroke();
+  if(lastI>=0){
+    g.lineTo(X(lastI),h);
+    const first=data.findIndex(v=>v!=null);g.lineTo(X(first),h);g.closePath();
+    const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,color+'33');gr.addColorStop(1,color+'00');
+    g.fillStyle=gr;g.fill();
+    g.beginPath();g.arc(X(lastI),Y(data[lastI]),2.6,0,6.3);g.fillStyle=color;g.fill();
+  }
+}
+const thiBadge=v=>{
+  if(v==null)return '<span class="pill" style="background:#64748b">NO DATA</span>';
+  if(v>=80)return '<span class="pill" style="background:#f87171">SEVERE</span>';
+  if(v>=72)return '<span class="pill" style="background:#fb923c">STRESS</span>';
+  if(v>=68)return '<span class="pill" style="background:#fbbf24">MILD</span>';
+  return '<span class="pill" style="background:#34d399">COMFORT</span>';
+};
+
+function openCase(id){alFocus=id;OPEN_CASES.add(id);go('alerts')}
+function clearFocus(){alFocus=null;alV()}
+function setFilter(f){filterStatus=f;ovr()}
+function setMetric(k){graphMetric=k;ovr()}
+
+function ovShell(){
+  $('#view').innerHTML=`
+    <section class="sec">
+      <div class="sec-h">
+        <div><h2 class="t">Live sensor parameters</h2><div class="sub">Herd-wide readings from every sensor. Each graph shows the last few minutes of the herd average.</div></div>
+        <div class="sec-r" id="ovMeta"></div>
+      </div>
+      <div class="sens-grid" id="ovSens"></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h">
+        <div><h2 class="t">Bayesian risk assessment</h2><div class="sub">The three study queries, and how many cows match each condition right now. Model context is derived from each cow’s own limits.</div></div>
+        <div class="sec-r"><button class="b sm" onclick="go('bayes')">Open Bayesian Lab</button></div>
+      </div>
+      <div class="bn-grid" id="ovBN"></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h">
+        <div><h2 class="t">Cows by pen</h2><div class="sub">Select a cow to open its alarms and vet suggestions in the Alarm Center.</div></div>
+        <div class="sec-r">
+          <input id="qSearch" type="search" placeholder="Search cow ID, name or pen" value="${esc(searchQ)}" aria-label="Search cows">
+          <button class="b sm" onclick="alFocus=null;go('alerts')">Open Alarm Center</button>
+        </div>
+      </div>
+      <div class="toolbar ov-tools">
+        <div class="chips" id="ovPills"></div>
+        <div class="chips" id="ovMetric" style="margin-left:auto"></div>
+      </div>
+      <div id="ovPens"></div>
+    </section>
+    <div class="card"><details class="fold"><summary>Live IoT telemetry</summary><div class="log mono" id="ovLog"></div></details></div>`;
+  $('#qSearch').oninput=e=>{searchQ=e.target.value;ovr()};
+}
+
+async function ovr(){
+  if(built!=='ov'){built='ov';ovShell()}
+  const st=await api('/api/stream');
+  if(view!=='overview')return;
+  const N=FLEET.length,offN=FLEET.filter(c=>c.offline).length,cnt=s=>FLEET.filter(c=>c.status===s).length;
+  const alertsBy={};ACT.forEach(a=>{(alertsBy[a.cow_id]=alertsBy[a.cow_id]||[]).push(a)});
+  const fmt=(v,d)=>v==null?'–':v.toFixed(d);
+
+  /* ---------- 1. sensor parameters ---------- */
+  $('#ovMeta').innerHTML=`<span class="chip"><i class="led ${offN?'':'pulse'}" style="${offN?'background:#fbbf24;box-shadow:0 0 8px #fbbf24':''}"></i> Sensors online ${N-offN} of ${N}</span><span class="chip mono">Updated ${new Date().toLocaleTimeString()}</span>`;
+  $('#ovSens').innerHTML=SENS.map(s=>{
+    const arr=FLEET.map(c=>s.get(c.last||{},c)).filter(v=>v!=null);
+    const sum=arr.reduce((a,b)=>a+b,0),avg=arr.length?sum/arr.length:null,main=(s.sum||s.count)?sum:avg;
+    const bad=FLEET.filter(c=>sflag(c,s.k)),crit=bad.some(c=>sflag(c,s.k)==='critical');
+    const cls=s.bn?'':(crit?'f-critical':bad.length?'f-warning':'ok');
+    const status=s.bn?'<span class="mut">Barn sensor · no alert limit</span>'
+      :s.count?(bad.length?`<b class="fl-warning">${bad.length} cow${bad.length>1?'s':''} need a veterinary check</b>`:'<span style="color:var(--g)">No abnormal symptoms</span>')
+      :bad.length?`<b class="${crit?'fl-critical':'fl-warning'}">${bad.length} of ${N} cows outside limits</b>`:'<span style="color:var(--g)">All cows within limits</span>';
+    const range=s.count?`${sum} of ${arr.length} cows abnormal`:`Range ${fmt(arr.length?Math.min(...arr):null,s.d)} – ${fmt(arr.length?Math.max(...arr):null,s.d)}${s.sum&&avg!=null?` · avg ${avg.toFixed(1)} per cow`:''}`;
+    const unit=s.count?'abnormal':s.unit.trim()+(s.sum?' total':s.k==='risk'||s.bn||s.k==='thi'?'':' avg');
+    return `<div class="sc ${cls}">
+      <div class="sc-top"><span>${s.label}</span></div>
+      <div class="sc-val">${fmt(main,s.d)}<small>${unit}</small></div>
+      <div class="sc-sub"><div>${range}</div><div>${status}</div></div>
+      <canvas id="sg_${s.k}" style="height:38px"></canvas>
+    </div>`;
+  }).join('');
+  SENS.forEach(s=>{
+    const bad=FLEET.some(c=>sflag(c,s.k)==='critical')?COL.critical:FLEET.some(c=>sflag(c,s.k))?COL.warning:'#22d3ee';
+    mini(document.getElementById('sg_'+s.k),HIST.herd[s.k]||[],s.bn?'#22d3ee':bad);
+  });
+
+  /* ---------- 1b. Bayesian study queries + model context ---------- */
+  const BS=FLEET.map(c=>({c,s:bnState(c)}));
+  const MATCH=[b=>b.s.Feed==='Low'&&b.s.Temp==='High',b=>b.s.Feed==='Low'&&b.s.Health==='Abnormal',b=>b.s.Milk==='Reduced'&&b.s.Feed==='Low'];
+  const qcards=(QUERIES||[]).slice(0,3).map((q,i)=>{
+    const m=BS.filter(MATCH[i]);
+    return `<div class="qc"><div class="qc-t">Study query ${esc(q.id)}</div><div class="qc-l mono">${esc(q.text)}</div><div class="qc-v">${(q.value*100).toFixed(1)}%</div><div class="qc-s">${m.length} of ${N} cows match now${m.length?': '+m.map(x=>esc(x.c.cow.id)).join(', '):''}</div></div>`}).join('')||'<div class="qc"><div class="qc-s">Loading model…</div></div>';
+  const cnt3=(n,v)=>BS.filter(b=>b.s[n]===v).length;
+  const tally2=f=>{const o={};FLEET.forEach(c=>{const k=f(c)||'Unspecified';o[k]=(o[k]||0)+1});return Object.entries(o).map(([k,v])=>`${esc(k)} ×${v}`).join(' · ')||'–'};
+  const ages=FLEET.map(c=>num(c.cow.age_years)).filter(v=>v!=null),pars=FLEET.map(c=>num(c.cow.parity)).filter(v=>v!=null);
+  const av=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length).toFixed(1):'–';
+  const kv=(l,v,bad)=>`<div class="kv"><span>${l}</span><b class="${bad?'bad':''}">${v}</b></div>`;
+  $('#ovBN').innerHTML=qcards+`<div class="kvc"><div class="qc-t" style="margin-bottom:6px">Model context determinants</div>
+    ${kv('Species',tally2(c=>c.cow.species||'Cattle'))}${kv('Breed',tally2(c=>c.cow.breed))}${kv('Age · parity',`${av(ages)} y avg · parity ${av(pars)} avg`)}
+    ${kv('Lactation stage',`Late ${cnt3('Stage','Late')} · Early–mid ${cnt3('Stage','EarlyMid')}`)}
+    ${kv('Nutrition (protein)',`Poor ${cnt3('Nutri','Poor')} · Adequate ${cnt3('Nutri','Adequate')}`,cnt3('Nutri','Poor'))}
+    ${kv('Environment',`Stress ${cnt3('Env','Stress')} · Comfort ${cnt3('Env','Comfort')}`,cnt3('Env','Stress'))}</div>`;
+
+  /* ---------- 2. status filters + graph metric ---------- */
+  const F=[['ALL','All cows',N,'#22d3ee'],['CRITICAL','Critical',cnt('CRITICAL'),COL.CRITICAL],['AT RISK','At risk',cnt('AT RISK'),COL['AT RISK']],
+           ['WATCH','Watch',cnt('WATCH'),COL.WATCH],['NORMAL','Normal',cnt('NORMAL'),COL.NORMAL],['OFFLINE','Sensor offline',offN,'#94a3b8']];
+  $('#ovPills').innerHTML=F.map(([k,l,n,c])=>`<button class="fpill ${filterStatus===k?'on':''}" onclick="setFilter('${k}')" aria-pressed="${filterStatus===k}"><i class="sdot" style="background:${c}"></i>${l} <b>${n}</b></button>`).join('');
+  $('#ovMetric').innerHTML='<span class="mut sm" style="align-self:center">Live graph</span>'+GM.map(([k,l])=>`<button class="fpill ${graphMetric===k?'on':''}" onclick="setMetric('${k}')" aria-pressed="${graphMetric===k}">${l}</button>`).join('');
+
+  /* ---------- 3. cows grouped by pen ---------- */
+  const q=searchQ.trim().toLowerCase();
+  const list=FLEET.filter(c=>{
+    if(filterStatus==='OFFLINE'&&!c.offline)return false;
+    if(filterStatus!=='ALL'&&filterStatus!=='OFFLINE'&&c.status!==filterStatus)return false;
+    return !q||(c.cow.id+' '+c.cow.name+' '+c.cow.pen).toLowerCase().includes(q);
+  });
+  const pens={};list.forEach(c=>{const p=c.cow.pen||'No pen';(pens[p]=pens[p]||[]).push(c)});
+  const worst=p=>Math.min(...pens[p].map(c=>STATRANK[c.status]??3));
+  const pk=Object.keys(pens).sort((a,b)=>worst(a)-worst(b)||a.localeCompare(b,undefined,{numeric:true}));
+  const S=SENS.find(s=>s.k===graphMetric),avgOf=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const SHORT={temp:'Temp',feed:'Feed',milk:'Milk'};
+  const drawn=[];
+
+  $('#ovPens').innerHTML=pk.map(p=>{
+    const cs=pens[p].slice().sort((a,b)=>(STATRANK[a.status]??3)-(STATRANK[b.status]??3)||a.cow.id.localeCompare(b.cow.id));
+    const n=s=>cs.filter(c=>c.status===s).length;
+    const sum=['CRITICAL','AT RISK','WATCH','NORMAL'].filter(s=>n(s)).map(s=>`<span class="pill" style="background:${COL[s]}">${n(s)} ${s.toLowerCase()}</span>`).join('');
+    const t=avgOf(cs.map(c=>num(c.last?.env_temp)).filter(v=>v!=null)),h=avgOf(cs.map(c=>num(c.last?.humidity)).filter(v=>v!=null)),thi=thiOf(t,h);
+    return `<section class="pen">
+      <div class="pen-hd">
+        <div class="pen-t"><b>${esc(p)}</b><span class="mut">${cs.length} cow${cs.length>1?'s':''}</span></div>
+        <div class="chips">${sum}</div>
+        <div class="pen-env mono">${fmt(t,1)}°C · ${fmt(h,0)}% RH · THI ${fmt(thi,1)} ${thiBadge(thi)}</div>
+      </div>
+      <div class="cow-grid">${cs.map(c=>{
+        const l=c.last||{},V=Object.fromEntries(vitals(c).map(v=>[v.k,v])),val=S.get(l,c),fl=sflag(c,graphMetric),na=(alertsBy[c.cow.id]||[]).length;
+        drawn.push(c);
+        return `<button class="cow" style="--sc:${COL[c.status]}" onclick="openCase('${c.cow.id}')" aria-label="${esc(c.cow.id)} ${esc(c.cow.name)}, ${c.status}. Open alarms and vet suggestions">
+          <div class="cow-top"><div><b>${esc(c.cow.id)}</b><span class="nm">${esc(c.cow.name)}${c.offline?' · <em class="fl-critical">offline</em>':''}${c.snoozed?' · snoozed':''}</span><span class="nm">${esc(c.cow.breed||c.cow.species||'Cattle')} · ${esc(c.cow.age_years??'–')}y · P${esc(c.cow.parity??'–')} · day ${esc(c.cow.lactation_day??'–')}</span></div>${pill(c.status)}</div>
+          <div class="cow-main"><span class="mv ${fl?'fl-'+fl:''}">${fmt(val,S.d)}</span><span class="mu">${S.unit.trim()} ${S.label.toLowerCase()}</span></div>
+          <canvas id="cg_${c.cow.id}" style="height:56px"></canvas>
+          <div class="cow-vit">${['temp','feed','milk'].map(k=>`<div class="${V[k].flag?'fl-'+V[k].flag:''}"><small>${SHORT[k]}</small><b>${V[k].txt.replace(' °C','°').replace(' kg','').replace(' L','')}</b></div>`).join('')}<div class="${V.health.flag?'fl-warning':''}"><small>Health</small><b>${V.health.flag?'Abn':'OK'}</b></div><div><small>Risk</small><b>${pc0(l.p_red)}</b></div></div>
+          <div class="cow-foot"><span class="${na?'fl-'+(c.status==='CRITICAL'?'critical':'warning'):'mut'}">${na?`${na} active alarm${na>1?'s':''}`:'No active alarms'}</span><span class="go">Alarms &amp; vet advice ›</span></div>
+        </button>`}).join('')}</div>
+    </section>`;
+  }).join('')||'<div class="empty">No cows match this filter.</div>';
+  drawn.forEach(c=>mini(document.getElementById('cg_'+c.cow.id),(HIST.cow[c.cow.id]||{})[graphMetric]||[],COL[c.status],glines(c,graphMetric)));
+
+  $('#ovLog').innerHTML=st.map(r=>`<div><span class="mut">${tm(r.ts)}</span> <b>${r.cow_id}</b> T:${f1(r.temp_c)}° F:${f1(r.feed_kg)}kg M:${f1(r.milk_l)}L <span style="color:${r.p_red>.5?COL.CRITICAL:COL.NORMAL}">${pc0(r.p_red)}</span></div>`).join('');
+}
+
+/* =====================================================================
+   ALARM CENTER — one case per cow, cause first, actions at hand
+   ===================================================================== */
+async function alAct(id,a){await post(`/api/alerts/${id}/${a}`);refresh()}
+async function ackCase(cow){await Promise.all((CASEIDS[cow]?.open||[]).map(i=>post(`/api/alerts/${i}/ack`)));alV()}
+async function resolveCase(cow){await Promise.all((CASEIDS[cow]?.live||[]).map(i=>post(`/api/alerts/${i}/resolve`)));alV()}
+function toggleCase(id){if(OPEN_CASES.has(id))OPEN_CASES.delete(id);else OPEN_CASES.add(id);alV()}
+function setAlSeverity(v){alSeverity=v;alV()}
+function setAlAction(v){alAction=v;alV()}
+function setAlView(v){alView=v;alV()}
+
+function alSignal(x,c){
+  const k=alKind(x.type);
+  if(!c)return x.message||'Reading not available';
+  if(k==='offline')return 'No recent sensor data';
+  if(k==='bayes')return `Chance of reduced milk: ${pc(c.last?.p_red)}`;
+  const v=vitals(c).find(v=>v.k===k);
+  return v?`${v.label}: ${v.txt} (${v.lim})`:(x.message||'See cow profile');
+}
+
+async function alV(){
+  if(built!=='al'){
+    built='al';
+    $('#view').innerHTML=`
+      <div class="al-summary" id="alKpis"></div>
+      <div class="card">
+        <div class="card-hdr">
+          <div><h2>Cows that need attention</h2><div class="mut sm" style="margin-top:4px">Every cow with alarms appears once, with the readings that triggered them and the most likely cause. Most urgent first.</div></div>
+          <span class="chip"><i class="led pulse"></i> Live · refreshes every 2 s</span>
+        </div>
+        <div id="alFocus"></div>
+        <div class="al-toolbar">
+          <input id="alQ" type="search" placeholder="Search cow ID, name, pen or alert..." value="${esc(alSearch)}" aria-label="Search alarms">
+          <select id="af" aria-label="Alarm status"><option value="active">Active alarms</option><option value="">All alarms</option><option value="resolved">Resolved alarms</option></select>
+          <select id="asort" aria-label="Sort cows">
+            <option value="priority">Sort: most urgent</option>
+            <option value="updated_desc">Sort: latest update</option>
+            <option value="count_desc">Sort: most repeated</option>
+            <option value="cow_asc">Sort: cow ID</option>
+          </select>
+          <span class="chips" id="alViewBtns"></span>
+        </div>
+        <div class="toolbar" id="alPriority"></div>
+        <div class="toolbar" id="alActions"></div>
+        <div id="alBody"></div>
+        <div class="note">Decision support only. Verify the reading and examine the animal — an automated alert is not a confirmed diagnosis.</div>
+      </div>
+      <div class="card">
+        <details class="fold"><summary>How alarms are raised</summary>
+        <div class="mut">Model risk (Watch ≥ 30%, Warning ≥ 50%, Critical ≥ 75%), fever, rising temperature (+0.5 °C over 6 readings), low feed, milk drop against the cow’s baseline, heat stress (THI), abnormal activity or rumination, multi-factor escalation, and sensor offline. Alarms resolve automatically after 3 clean readings. Critical alarms always break through snooze.</div></details>
+      </div>`;
+    $('#af').onchange=alV;
+    $('#asort').value=alSort;
+    $('#asort').onchange=e=>{alSort=e.target.value;alV()};
+    $('#alQ').oninput=e=>{alSearch=e.target.value;alV()};
+  }
+
+  const raw=await api('/api/alerts?status='+encodeURIComponent($('#af').value));
+  if(view!=='alerts')return;
+  const fleetBy=Object.fromEntries(FLEET.map(f=>[f.cow.id,f]));
+  const q=alSearch.trim().toLowerCase();
+  $('#alFocus').innerHTML=alFocus?`<div class="focusbar"><span>Showing <b>${esc(alFocus)}</b>${fleetBy[alFocus]?' · '+esc(fleetBy[alFocus].cow.name):''} only</span><span class="chips"><button class="b sm" onclick="clearFocus()">Show all cows</button><button class="b sm" onclick="go('overview')">← Herd overview</button></span></div>`:'';
+
+  /* summary uses all live alarms, ignoring filters */
+  const live=raw.filter(x=>x.status!=='resolved');
+  const liveBy={};live.forEach(x=>{(liveBy[x.cow_id]=liveBy[x.cow_id]||[]).push(x)});
+  const actsBy={};Object.entries(liveBy).forEach(([id,al])=>{
+    const c=fleetBy[id],sev=al.some(a=>sevOf(a.severity)==='critical')?'critical':'other';
+    actsBy[id]=actionsOf(c?cowKeys(c,al):new Set(al.map(a=>alKind(a.type))),sev);
+  });
+  const nAct=k=>Object.values(actsBy).filter(a=>a.some(x=>x.k===k)).length;
+  $('#alActions').innerHTML='<span class="mut sm">Recommended action</span>'+[['ALL','All cows'],['vet',`Veterinary examination (${nAct('vet')})`],['mgmt',`Management intervention (${nAct('mgmt')})`],['mon',`Closer monitoring (${nAct('mon')})`]]
+    .map(([v,l])=>`<button class="fpill ${alAction===v?'on':''}" onclick="setAlAction('${v}')">${l}</button>`).join('');
+  const byS=s=>live.filter(x=>sevOf(x.severity)===s);
+  const cowsBy=s=>new Set(byS(s).map(x=>x.cow_id)).size;
+  const allCows=new Set(live.map(x=>x.cow_id));
+  const unack=live.filter(x=>x.status==='open').length;
+  $('#alKpis').innerHTML=[
+    ['Cows needing attention',allCows.size,'#22d3ee',`${live.length} active alarms`],
+    ['Critical',cowsBy('critical'),COL.CRITICAL,'cows · assess first'],
+    ['Warning',cowsBy('warning'),COL['AT RISK'],'cows · this round'],
+    ['Watch',cowsBy('watch'),COL.WATCH,'cows · early signs'],
+    ['Not yet acknowledged',unack,unack?COL['AT RISK']:COL.NORMAL,'alarms still open']
+  ].map(k=>`<div class="kpi" style="border-top:3px solid ${k[2]}"><span>${k[0]}</span><b style="color:${k[2]}">${k[1]}</b><small>${k[3]}</small></div>`).join('');
+
+  $('#alPriority').innerHTML=[['ALL',`All priorities (${live.length})`],['critical',`Critical (${byS('critical').length})`],['warning',`Warning (${byS('warning').length})`],['watch',`Watch (${byS('watch').length})`]]
+    .map(([v,l])=>`<button class="fpill ${alSeverity===v?'on':''}" onclick="setAlSeverity('${v}')">${l}</button>`).join('');
+  $('#alViewBtns').innerHTML=[['cow','By cow'],['list','Alarm list']].map(([v,l])=>`<button class="fpill ${alView===v?'on':''}" onclick="setAlView('${v}')">${l}</button>`).join('');
+
+  const list=raw.filter(x=>{
+    const c=fleetBy[x.cow_id];
+    const hay=[x.cow_id,x.type,x.message,x.status,c?.cow?.name,c?.cow?.pen].join(' ').toLowerCase();
+    return (!q||hay.includes(q))&&(alSeverity==='ALL'||sevOf(x.severity)===alSeverity)&&(!alFocus||x.cow_id===alFocus)&&(alAction==='ALL'||(actsBy[x.cow_id]||[]).some(a=>a.k===alAction));
+  });
+  const empty=`<div class="empty">${q||alSeverity!=='ALL'?'No alarms match these filters.':'No alarms in this view. The herd is clear.'}</div>`;
+
+  if(alView==='list'){
+    list.sort((a,b)=>(SEVRANK[sevOf(a.severity)]-SEVRANK[sevOf(b.severity)])||(b.updated||0)-(a.updated||0));
+    $('#alBody').innerHTML=list.length?`<div class="al-table-wrap"><table class="al-table"><thead><tr><th>Priority</th><th>Cow</th><th>Alert</th><th>Reading that triggered it</th><th>Why</th><th>Updated</th><th>Count</th><th>Action</th></tr></thead><tbody>
+      ${list.map(x=>{const c=fleetBy[x.cow_id],s=sevOf(x.severity);return `<tr>
+        <td><span class="pill" style="background:${COL[s]}">${s.toUpperCase()}</span></td>
+        <td><a href="#" onclick="go('cow','${x.cow_id}');return false">${esc(x.cow_id)}</a><div class="mut">${esc(c?.cow?.name||'')} · ${esc(c?.cow?.pen||'')}</div></td>
+        <td><b>${esc(x.type)}</b><div class="mut">${esc(x.status)}</div></td>
+        <td class="mono">${esc(alSignal(x,c))}</td>
+        <td>${KWHY[alKind(x.type)]}</td>
+        <td class="mono">${tm(x.updated)}</td><td class="mono">×${x.count||1}</td>
+        <td><div class="chips">${x.status==='open'?`<button class="b sm" onclick="alAct(${x.id},'ack')">Acknowledge</button>`:''}${x.status!=='resolved'?`<button class="b sm pri" onclick="alAct(${x.id},'resolve')">Resolve</button>`:''}</div></td></tr>`}).join('')}
+    </tbody></table></div>`:empty;
+    return;
+  }
+
+  /* group alarms into one case per cow */
+  const cases={};
+  list.forEach(x=>{(cases[x.cow_id]=cases[x.cow_id]||[]).push(x)});
+  if(alFocus&&!cases[alFocus])cases[alFocus]=[];
+  const arr=Object.entries(cases).map(([id,al])=>{
+    al.sort((a,b)=>SEVRANK[sevOf(a.severity)]-SEVRANK[sevOf(b.severity)]||(b.updated||0)-(a.updated||0));
+    return {id,al,c:fleetBy[id],sev:al.length?SEVRANK[sevOf(al[0].severity)]:3,upd:Math.max(0,...al.map(a=>a.updated||0)),cnt:al.reduce((s,a)=>s+(a.count||1),0),
+            done:al.length>0&&al.every(a=>a.status==='resolved')};
+  });
+  arr.sort((a,b)=>{
+    if(alSort==='updated_desc')return b.upd-a.upd;
+    if(alSort==='count_desc')return b.cnt-a.cnt;
+    if(alSort==='cow_asc')return a.id.localeCompare(b.id);
+    return a.done-b.done||a.sev-b.sev||(b.c?.last?.p_red||0)-(a.c?.last?.p_red||0)||b.upd-a.upd;
+  });
+
+  arr.forEach(k=>{CASEIDS[k.id]={open:k.al.filter(a=>a.status==='open').map(a=>a.id),live:k.al.filter(a=>a.status!=='resolved').map(a=>a.id)}});
+
+  $('#alBody').innerHTML=arr.map(k=>{
+    const c=k.c,s=['critical','warning','watch','normal'][k.sev],l=c?.last||{},V=c?vitals(c):[];
+    const sy=synth(c?cowKeys(c,k.al.filter(a=>a.status!=='resolved')):new Set(k.al.map(a=>alKind(a.type))),c);
+    const rc=l.p_red>=.75?COL.CRITICAL:l.p_red>=.5?COL['AT RISK']:l.p_red>=.3?COL.WATCH:COL.NORMAL;
+    const isOpen=OPEN_CASES.has(k.id),nOpen=CASEIDS[k.id].open.length,nLive=CASEIDS[k.id].live.length;
+    const ac=actionsOf(c?cowKeys(c,k.al.filter(a=>a.status!=='resolved')):new Set(k.al.map(a=>alKind(a.type))),s),bs=c?bnState(c):null;
+    return `<div class="case s-${s} ${k.done?'done':''}">
+      <div class="case-h">
+        <div class="who">
+          <span class="pill" style="background:${COL[s]}">${s.toUpperCase()}</span>
+          <a href="#" onclick="go('cow','${k.id}');return false">${esc(k.id)}${c?' · '+esc(c.cow.name):''}</a>
+          <span class="sm">${c?`${esc(c.cow.pen)}${c.cow.breed?' · '+esc(c.cow.breed):''} · lactation day ${esc(c.cow.lactation_day)} · ${k.al.length} alarm${k.al.length>1?'s':''}${c.offline?' · sensor offline':''}`:'Cow details unavailable'}</span>
+        </div>
+        <div class="case-risk"><div class="sm"><span>Chance of reduced milk</span><b style="color:${rc}">${pc0(l.p_red)}</b></div><div class="bar"><i style="width:${(l.p_red||0)*100}%;background:${rc}"></i></div></div>
+        <div class="case-btns">
+          ${nOpen?`<button class="b sm" onclick="ackCase('${k.id}')">Acknowledge${nOpen>1?' all':''}</button>`:''}
+          ${nLive?`<button class="b sm pri" onclick="resolveCase('${k.id}')">Resolve${nLive>1?' all':''}</button>`:''}
+          <button class="b sm" onclick="go('cow','${k.id}')">Cow profile</button>
+        </div>
+      </div>
+      ${c?`<div class="ctx"><span>${esc(c.cow.species||'Cattle')}${c.cow.breed?' · '+esc(c.cow.breed):''}</span><span>Age ${esc(c.cow.age_years??'–')} y</span><span>Parity ${esc(c.cow.parity??'–')}</span><span>Lactation day ${esc(c.cow.lactation_day??'–')}</span></div>`:''}
+      ${bs?`<div class="bn-ev"><span class="mut sm">Model evidence</span>${Object.entries(bs).map(([n,v])=>`<span class="ev ${BN_BAD[n]===v?'bad':''}">${n}: <b>${v}</b></span>`).join('')}</div>`:''}
+      ${V.length?`<div class="vit-grid">${V.map(v=>`<div class="vit ${v.flag?'f-'+v.flag:''}"><small>${v.label}</small><b class="${v.flag?'fl-'+v.flag:''}">${v.txt}</b><span class="lim">${esc(v.lim)}</span></div>`).join('')}</div>`:''}
+      <div class="cause"><b>Most likely cause:</b> ${esc(sy.cause)}</div>
+      <div class="acts-row"><span class="mut sm">Recommended action</span>${ac.length?ac.map(a=>`<span class="actchip a-${a.k}"><b>${a.label}</b>${esc(a.why)}</span>`).join(''):'<span class="actchip a-ok"><b>No action needed</b></span>'}</div>
+      <div class="case-h2">${k.al.length?'Why each alarm fired':'No active alarms for this cow — readings are within configured limits.'}</div>
+      ${k.al.map(x=>{const sv=sevOf(x.severity),kd=alKind(x.type);return `<div class="alm">
+        <span class="pill" style="background:${COL[sv]}">${sv.toUpperCase()}</span>
+        <div class="body"><b>${esc(x.type)}</b> — ${KWHY[kd]}<span class="sub">${esc(alSignal(x,c))}${x.message?' · '+esc(x.message):''}</span></div>
+        <div class="meta">${tm(x.updated)}<br>×${x.count||1} · ${esc(x.status)}</div>
+        <div class="acts">${x.status==='open'?`<button class="b sm" onclick="alAct(${x.id},'ack')">Ack</button>`:''}${x.status!=='resolved'?`<button class="b sm" onclick="alAct(${x.id},'resolve')">Resolve</button>`:''}</div>
+      </div>`}).join('')}
+      <div style="margin-top:8px"><button class="b sm" onclick="toggleCase('${k.id}')" aria-expanded="${isOpen}">${isOpen?'Hide suggested checks ▲':'Show suggested checks ▼'}</button></div>
+      ${isOpen?`<ul class="checks">${sy.checks.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}
+    </div>`;
+  }).join('')||empty;
+}
+
+/* ---- Cow Profile View ---- */
+async function cowV(){
+  const d=await api('/api/cow/'+cur);
+  if(built!=='cow'+cur){
+    built='cow'+cur;
+    const c=d.cow;
+    $('#view').innerHTML=`
+      <div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <label class="sr-only" for="cs">Select cow</label>
+        <select id="cs">${FLEET.map(f=>`<option ${f.cow.id===cur?'selected':''} value="${f.cow.id}">${f.cow.id} — ${f.cow.name} (${f.cow.pen})</option>`).join('')}</select>
+        <span id="cst"></span>
+        <span style="flex:1"></span>
+        <span class="mut" style="font-size:12px">Snooze non-critical:</span>
+        <button class="b sm" onclick="snz(15)">15 min</button>
+        <button class="b sm" onclick="snz(60)">1 hr</button>
+        <button class="b sm" onclick="snz(0)">Clear</button>
+      </div>
+      <div id="ck" class="kpis"></div>
+      <div class="row">
+        <div class="card" style="flex:1.5">
+          <div class="card-hdr"><h2>Bayesian Inference for ${c.id}</h2></div>
+          <div id="cb"></div>
+        </div>
+        <div class="card" style="flex:1">
+          <div class="card-hdr"><h2>Recent Cow Alarms</h2></div>
+          <div id="ca"></div>
+        </div>
+      </div>
+      <div class="row" id="ch"></div>
+      <div class="card">
+        <div class="card-hdr"><h2>Telemetry Records (Latest 25)</h2></div>
+        <div style="overflow:auto"><table id="ct"></table></div>
+      </div>
+      <div class="card">
+        <div class="card-hdr"><h2>Animal Profile &amp; Per-Cow Thresholds</h2></div>
+        <div class="f2">
+          ${['name','species','breed','age_years','pen','parity','lactation_day','weight_kg','baseline_milk'].map(k=>`<label>${k.replace(/_/g,' ')}<input id="p_${k}" value="${c[k]??''}"></label>`).join('')}
+          ${CFGK.map(k=>`<label>${CFGL[k]}<input id="c_${k}" value="${c.cfg[k]}"></label>`).join('')}
+        </div><br>
+        <button class="b pri" onclick="saveP()">Save profile</button> <span id="sv" class="mut"></span>
+      </div>`;
+    $('#cs').onchange=e=>go('cow',e.target.value);
+    $('#ch').innerHTML=['temp','milk','feed','act','rum','risk'].map(k=>`<div class="card"><div class="card-hdr"><h3 id="h_${k}"></h3></div><canvas id="g_${k}"></canvas></div>`).join('');
+  }
+
+  const r=d.readings,L=r[r.length-1]||{},c=d.cow,cf=c.cfg,s=d.stats||{};
+  const thi=(L.env_temp!=null&&L.humidity!=null)?(0.8*L.env_temp+(L.humidity/100)*(L.env_temp-14.4)+46.4):null;
+  $('#cst').innerHTML=pill(d.status)+(c.snooze_until*1000>Date.now()?' <span class="mut">(snoozed)</span>':'');
+
+  const K=[
+    ['Body Temp',f1(L.temp_c)+' °C',L.temp_s==='High'?COL.CRITICAL:''],
+    ['Milk Yield',f1(L.milk_l)+' L','var(--c)'],
+    ['Feed Intake',f1(L.feed_kg)+' kg',L.feed_s==='Low'?COL['AT RISK']:''],
+    ['P(Reduced Milk)',pc(L.p_red),L.p_red>.5?COL.CRITICAL:COL.NORMAL],
+    ['Activity Index',f1(L.activity),''],
+    ['Rumination',f1(L.rumination)+' min',''],
+    ['Env / RH',`${f1(L.env_temp)}°C / ${f1(L.humidity)}%`,''],
+    ['Heat Index (THI)',thi!=null?thi.toFixed(1):'-',thi>=cf.thi_max?COL['AT RISK']:COL.NORMAL],
+    ['Ration Protein',f1(L.protein_pct)+' %',''],
+    ['24h Avg Milk',f1(s.avg_milk)+' L',''],
+    ['24h Max Temp',f1(s.max_temp)+' °C',''],
+    ['Animal',`${c.breed||c.species||'Cattle'} · ${c.age_years??'-'}y · Day ${c.lactation_day} (P${c.parity})`,'']
+  ];
+  $('#ck').innerHTML=K.map(k=>`<div class="kpi"><span>${k[0]}</span><b style="font-size:18px;${k[2]?'color:'+k[2]:''}">${k[1]}</b></div>`).join('');
+
+  const b=d.bayes||{};
+  const ctxEv={Env:b.env,Nutri:b.nutri,Stage:b.stage};
+  const cowQs=[
+    {id:'cow_q1',label:`(i) P(Milk=Reduced | Feed=${b.feed}, Temp=${b.temp})`,val:b.q1,sub:`Core model alone: ${pc(b.q1_core)}`,q:'Milk',s:'Reduced',ev:{...ctxEv,Feed:b.feed,Temp:b.temp}},
+    {id:'cow_q2',label:`(ii) P(Milk=Reduced | Feed=${b.feed}, Health=${b.health})`,val:b.q2,sub:'Includes cow context determinants',q:'Milk',s:'Reduced',ev:{...ctxEv,Feed:b.feed,Health:b.health}},
+    {id:'cow_q3',label:`(iii) P(Health=Abnormal | Milk=Reduced, Feed=${b.feed})`,val:b.q3,sub:'Diagnostic posterior probability',q:'Health',s:'Abnormal',ev:{...ctxEv,Milk:'Reduced',Feed:b.feed}}
+  ];
+
+  $('#cb').innerHTML=`
+    <div class="ev-tags" style="margin-bottom:12px">
+      <span class="ev-tag">Feed: <b>${b.feed||'-'}</b></span>
+      <span class="ev-tag">Temp: <b>${b.temp||'-'}</b></span>
+      <span class="ev-tag">Health: <b>${b.health||'-'}</b></span>
+      <span class="ev-tag">Env: <b>${b.env||'-'}</b></span>
+      <span class="ev-tag">Nutri: <b>${b.nutri||'-'}</b></span>
+      <span class="ev-tag">Stage: <b>${b.stage||'-'}</b></span>
+    </div>
+    ${cowQs.map(q=>{
+      const isOpen=OPEN_CALCS.has(q.id);
+      const tr=bnTrace(q.q,q.s,q.ev,PARAMS);
+      return `<div class="calc-item">
+        <div class="calc-head">
+          <div>
+            <div>${q.label} = <b class="big" style="color:var(--c)">${pc(q.val)}</b></div>
+            <div class="mut" style="font-size:11.5px">${q.sub}</div>
+          </div>
+          <button class="b sm" id="bt_${q.id}" aria-expanded="${isOpen}" aria-controls="dr_${q.id}" onclick="toggleCalc('${q.id}')">${isOpen?'Hide calculation ▲':'Show calculation ▼'}</button>
+        </div>
+        <div id="dr_${q.id}" class="calc-drawer ${isOpen?'open':''}">${renderTraceHTML(tr,q.label,q.ev)}</div>
+      </div>`;
+    }).join('')}`;
+
+  $('#ca').innerHTML=alRows(d.alerts.slice(0,8))||'<div class="mut">No alarms recorded for this cow.</div>';
+  const T=(k,t,ser,o)=>{$('#h_'+k).textContent=t;chart($('#g_'+k),ser,o)},col=k=>r.map(x=>x[k]);
+  T('temp','Body Temperature (°C)',[{data:col('temp_c'),c:'#f87171'}],{lines:[{y:cf.temp_high,c:'#fbbf24'},{y:cf.fever,c:'#f87171'}]});
+  T('milk','Milk Yield (L)',[{data:col('milk_l'),c:'#22d3ee'}],{lines:[{y:c.baseline_milk,c:'#34d399'},{y:c.baseline_milk*(1-cf.milk_drop),c:'#fb923c'}]});
+  T('feed','Feed Intake (kg)',[{data:col('feed_kg'),c:'#a3e635'}],{lines:[{y:cf.feed_low,c:'#fb923c'}]});
+  T('act','Activity Index',[{data:col('activity'),c:'#c084fc'}],{lines:[{y:cf.act_low,c:'#fb923c'}]});
+  T('rum','Rumination (min)',[{data:col('rumination'),c:'#60a5fa'}],{lines:[{y:cf.rum_low,c:'#fb923c'}],dec:0});
+  T('risk','Bayesian P(Reduced Milk)',[{data:col('p_red'),c:'#f472b6'}],{min:0,max:1,lines:[{y:.5,c:'#fb923c'},{y:.75,c:'#f87171'}],dec:2,fill:1});
+  $('#ct').innerHTML='<thead><tr><th>Time</th><th>Temp</th><th>Activity</th><th>Rum.</th><th>Feed</th><th>Milk</th><th>Env</th><th>RH</th><th>F/T/H</th><th>P(red)</th><th>Src</th></tr></thead><tbody>'+
+    r.slice(-25).reverse().map(x=>`<tr><td>${tm(x.ts)}</td><td>${f1(x.temp_c)}</td><td>${f1(x.activity)}</td><td>${f1(x.rumination)}</td><td>${f1(x.feed_kg)}</td><td>${f1(x.milk_l)}</td><td>${f1(x.env_temp)}</td><td>${f1(x.humidity)}</td><td>${x.feed_s}/${x.temp_s}/${x.health_s}</td><td>${pc(x.p_red)}</td><td>${x.src}</td></tr>`).join('')+'</tbody>';
+}
+/* compact alarm rows used on the cow profile page */
+function alRows(a){
+  return a.map(x=>`<div class="al">
+    <span class="pill" style="background:${COL[x.severity]}">${x.severity}</span>
+    <span class="msg">
+      <b>${esc(x.type)}</b> — ${esc(x.message)}<br>
+      <span class="mut">${tm(x.updated)} · ×${x.count} · ${x.status}</span>
+    </span>
+    ${x.status==='open'?`<button class="b sm" onclick="alAct(${x.id},'ack')">Ack</button>`:''}
+    ${x.status!=='resolved'?`<button class="b sm" onclick="alAct(${x.id},'resolve')">Resolve</button>`:''}
+  </div>`).join('');
+}
+async function snz(m){await post(`/api/cow/${cur}/snooze`,{minutes:m});built='';refresh()}
+async function saveP(){
+  const b={cfg:{}};
+  ['name','species','breed','age_years','pen','parity','lactation_day','weight_kg','baseline_milk'].forEach(k=>b[k]=$('#p_'+k).value);
+  CFGK.forEach(k=>b.cfg[k]=$('#c_'+k).value);
+  await post('/api/cow/'+cur,b);
+  $('#sv').textContent='Saved at '+new Date().toLocaleTimeString();
+}
+
+/* ---- Bayesian Lab View ---- */
+async function bayV(){
+  if(built==='bay')return;
+  built='bay';
+  const d=await api('/api/bayes');
+  PARAMS=d.params;QUERIES=d.queries||[];
+  const P=d.params;
+  const pr=[
+    ['pE','P(Env=Stress)'],['pN','P(Nutri=Poor)'],['pS','P(Stage=Late)'],
+    ['f_P','P(Feed Low | Nutri Poor)'],['f_A','P(Feed Low | Nutri Adequate)'],
+    ['t_S','P(Temp High | Env Stress)'],['t_C','P(Temp High | Env Comfort)'],
+    ['h_LH','P(Abn | Low, High)'],['h_LN','P(Abn | Low, Normal)'],
+    ['h_NH','P(Abn | Normal, High)'],['h_NN','P(Abn | Normal, Normal)'],
+    ['m_AL','P(Red | Abn, Late)'],['m_AO','P(Red | Abn, EarlyMid)'],
+    ['m_NL','P(Red | Norm, Late)'],['m_NO','P(Red | Norm, EarlyMid)']
+  ];
+  const sel=(id,o)=>`<select id="${id}"><option value="">(unobserved)</option>${o.map(x=>`<option>${x}</option>`).join('')}</select>`;
+
+  $('#view').innerHTML=`
+    <div class="card">
+      <div class="card-hdr"><h2>Core Study Queries (Exact Enumeration)</h2></div>
+      ${d.queries.map(x=>{
+        const cid='bay_'+x.id,isOpen=OPEN_CALCS.has(cid);
+        return `<div class="calc-item">
+          <div class="calc-head">
+            <div>
+              <div class="mut" style="font-size:11.5px">Query (${x.id})</div>
+              <div><b>${x.text}</b> = <span class="big" style="color:var(--c)">${(x.value*100).toFixed(2)}%</span>
+                <span class="mono mut" style="font-size:12px;margin-left:8px">(${x.num.toFixed(5)} / ${x.den.toFixed(5)})</span>
+              </div>
+            </div>
+            <button class="b sm" id="bt_${cid}" aria-expanded="${isOpen}" aria-controls="dr_${cid}" onclick="toggleCalc('${cid}')">${isOpen?'Hide calculation ▲':'Show calculation ▼'}</button>
+          </div>
+          <div id="dr_${cid}" class="calc-drawer ${isOpen?'open':''}">${renderTraceHTML(x,x.text,{})}</div>
+        </div>`;
+      }).join('')}
+    </div>
+
+    <div class="row">
+      <div class="card">
+        <div class="card-hdr"><h2>Bayesian Network Structure (DAG)</h2></div>
+        <svg viewBox="0 0 420 250" style="width:100%" role="img" aria-label="Bayesian Network diagram showing Nutrition to Feed, Environment to Temp, Feed and Temp to Health, and Health and Lactation stage to Milk">
+          <g transform="translate(0,40)">
+            <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="#22d3ee"/></marker></defs>
+            <g stroke="#22d3ee" stroke-width="2" marker-end="url(#ar)"><line x1="110" y1="52" x2="190" y2="92"/><line x1="310" y1="52" x2="230" y2="92"/><line x1="210" y1="128" x2="210" y2="158"/></g>
+            <g fill="#13335a" stroke="#22d3ee"><rect x="50" y="20" width="120" height="34" rx="17"/><rect x="250" y="20" width="120" height="34" rx="17"/><rect x="150" y="92" width="120" height="34" rx="17"/><rect x="150" y="160" width="120" height="34" rx="17"/></g>
+            <g fill="#f1f5f9" text-anchor="middle" font-size="12" font-weight="600"><text x="110" y="42">Feed Intake</text><text x="310" y="42">Body Temp</text><text x="210" y="114">Health Symptoms</text><text x="210" y="182">Milk Production</text></g>
+            <g stroke="#94a3b8" stroke-width="1.5" marker-end="url(#ar)" fill="none"><path d="M60 -2 V16"/><path d="M360 -2 V16"/><path d="M360 178 L272 178"/></g>
+            <g fill="#0c1627" stroke="#94a3b8"><rect x="0" y="-30" width="120" height="28" rx="14"/><rect x="300" y="-30" width="120" height="28" rx="14"/><rect x="300" y="164" width="120" height="28" rx="14"/></g>
+            <g fill="#94a3b8" text-anchor="middle" font-size="11"><text x="60" y="-12">Nutrition</text><text x="360" y="-12">Environment</text><text x="360" y="182">Lactation Stage</text></g>
+          </g>
+        </svg>
+        <div class="card-hdr" style="margin-top:10px"><h3>Edit Conditional Probability Tables (CPTs)</h3></div>
+        <div class="f2">${pr.map(p=>`<label>${p[1]}<input id="bp_${p[0]}" value="${P[p[0]]}"></label>`).join('')}</div><br>
+        <button class="b pri" onclick="saveB()">Apply &amp; Recompute</button> <span id="bm" class="mut"></span>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr"><h2>Custom Query (Exact Enumeration)</h2></div>
+        <div class="f2">
+          <label>Query Variable<select id="qv"><option>Milk</option><option>Health</option><option>Feed</option><option>Temp</option><option>Env</option><option>Nutri</option><option>Stage</option></select></label>
+          <label>Nutrition${sel('e_Nutri',['Poor','Adequate'])}</label>
+          <label>Environment${sel('e_Env',['Stress','Comfort'])}</label>
+          <label>Lactation Stage${sel('e_Stage',['Late','EarlyMid'])}</label>
+          <label>Feed Intake${sel('e_Feed',['Low','Normal'])}</label>
+          <label>Body Temp${sel('e_Temp',['High','Normal'])}</label>
+          <label>Health${sel('e_Health',['Abnormal','Normal'])}</label>
+          <label>Milk${sel('e_Milk',['Reduced','Normal'])}</label>
+        </div><br>
+        <button class="b pri" onclick="cq()">Compute Posterior</button>
+        <div id="qr" style="margin-top:14px"></div>
+      </div>
+    </div>`;
+}
+
+async function saveB(){
+  const b={};
+  document.querySelectorAll('[id^=bp_]').forEach(i=>b[i.id.slice(3)]=i.value);
+  const d=await post('/api/bayes/params',b);
+  if(d.error){$('#bm').textContent=d.error;return}
+  PARAMS=null;built='';bayV();
+}
+
+async function cq(){
+  const q=$('#qv').value,ev={};
+  ['Nutri','Env','Stage','Feed','Temp','Health','Milk'].forEach(k=>{if($('#e_'+k).value&&k!==q)ev[k]=$('#e_'+k).value});
+  const d=await post('/api/bayes/query',{query:q,evidence:ev});
+  const evTxt=Object.entries(ev).map(e=>e.join('=')).join(', ')||'no evidence';
+  const primaryState=Object.keys(d.dist)[0];
+  const tr=bnTrace(q,primaryState,ev,PARAMS);
+  const cid='custom_q';
+  $('#qr').innerHTML=`
+    <div class="calc-item">
+      ${Object.entries(d.dist).map(([k,v])=>`<div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between"><span>P(${q}=${k} | ${evTxt})</span><b>${(v*100).toFixed(2)}%</b></div>
+        <div class="bar"><i style="width:${v*100}%;background:var(--c)"></i></div>
+      </div>`).join('')}
+      <div style="margin-top:10px">
+        <button class="b sm" id="bt_${cid}" aria-expanded="false" aria-controls="dr_${cid}" onclick="toggleCalc('${cid}')">Show calculation ▼</button>
+      </div>
+      <div id="dr_${cid}" class="calc-drawer">${renderTraceHTML(tr,`P(${q}=${primaryState} | ${evTxt})`,ev)}</div>
+    </div>`;
+}
+
+/* ---- IoT Gateway View ---- */
+async function gwV(g){
+  if(built!=='gw'){
+    built='gw';
+    $('#view').innerHTML=`
+      <div class="kpis" id="gk"></div>
+      <div class="row">
+        <div>
+          <div class="card">
+            <div class="card-hdr"><h2>Synthetic Data Simulator (ESP32 Emulation)</h2></div>
+            <button class="b pri" id="simb" onclick="simT()"></button>
+            <p class="mut">Simulated cows publish telemetry every 2s through the same gateway pipeline as physical IoT sensors.</p>
+            <div class="f2">
+              <label>Cow<select id="sc">${FLEET.map(f=>`<option>${f.cow.id}</option>`).join('')}</select></label>
+              <label>Scenario<select id="sm"><option>normal</option><option>heat</option><option>fever</option><option>lowfeed</option></select></label>
+            </div><br>
+            <button class="b" onclick="scn()">Inject Scenario</button>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><h2>Manual Telemetry &amp; CSV Upload</h2></div>
+            <div class="f2">${['cow_id','temp_c','activity','rumination','feed_kg','milk_l','env_temp','humidity','protein_pct'].map(k=>`<label>${k}<input id="m_${k}" value="${{cow_id:'COW001',temp_c:'40.2',activity:'30',rumination:'320',feed_kg:'12',milk_l:'9',env_temp:'33',humidity:'72',protein_pct:'12.8'}[k]}"></label>`).join('')}</div><br>
+            <button class="b pri" onclick="sendM()">Send to Gateway</button> <span id="mr" class="mono mut"></span>
+            <hr style="border-color:var(--b);margin:14px 0">
+            <label class="mut" style="display:block;margin-bottom:6px;font-size:12px">Upload CSV (cow_id,timestamp,temp_c,activity,rumination,feed_kg,milk_l,env_temp,humidity,protein_pct)</label>
+            <input type="file" id="cf" accept=".csv"> <button class="b" onclick="upC()">Upload</button> <span id="cr" class="mono mut"></span>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-hdr"><h2>Gateway Endpoints</h2></div>
+            <pre>HTTP  POST /api/gateway/ingest   (JSON object or array)
+curl -X POST http://&lt;laptop-ip&gt;:5000/api/gateway/ingest \\
+ -H "Content-Type: application/json" \\
+ -d '{"cow_id":"COW003","temp_c":40.1,"activity":28,"rumination":300,
+      "feed_kg":11,"milk_l":8.5,"env_temp":33,"humidity":70,
+      "protein_pct":12.8}'
+CSV   POST /api/gateway/csv  (multipart "file")
+MQTT  set MQTT_HOST=broker  -&gt; topic dairy/&lt;COW_ID&gt;/telemetry
+Auth  set GATEWAY_KEY=secret -&gt; header X-API-Key</pre>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><h2>Packet Log</h2></div>
+            <div class="log mono" id="pl"></div>
+          </div>
+        </div>
+      </div>`;
+  }
+  $('#gk').innerHTML=[['Packets',g.total],['Rejected',g.rejected],['Rate/min',g.rate],['MQTT',g.mqtt?'ON':'OFF'],['API Key',g.key_required?'Required':'Open'],...Object.entries(g.src).map(([k,v])=>['src: '+k,v])].map(k=>`<div class="kpi"><span>${k[0]}</span><b style="font-size:20px">${k[1]}</b></div>`).join('');
+  $('#simb').textContent='Simulator: '+(g.sim?'ON (click to stop)':'OFF (click to start)');
+  $('#pl').innerHTML=g.log.map(l=>`<div><span class="mut">${tm(l.ts)}</span> [${l.src}] <b>${l.cow_id}</b> <span style="color:${l.ok?'#34d399':'#f87171'}">${l.msg}</span></div>`).join('');
+}
+async function simT(){const g=await api('/api/gateway');await post('/api/sim',{on:!g.sim});refresh()}
+async function scn(){const d=await post('/api/sim/scenario',{cow_id:$('#sc').value,mode:$('#sm').value});if(d.error)alert(d.error)}
+async function sendM(){
+  const b={};document.querySelectorAll('[id^=m_]').forEach(i=>b[i.id.slice(2)]=i.value);
+  const d=await post('/api/gateway/ingest',b);
+  $('#mr').textContent=d.accepted?`OK · P(reduced)=${pc(d.results[0].risk.p_red)}`:'ERR '+d.errors[0].error;
+  refresh();
+}
+async function upC(){
+  const f=$('#cf').files[0];if(!f)return;
+  const fd=new FormData();fd.append('file',f);
+  const d=await api('/api/gateway/csv',{method:'POST',body:fd});
+  $('#cr').textContent=`accepted ${d.accepted}, errors ${d.errors?.length||0}`;
+  refresh();
+}
+
+go('overview');
+</script>
+</body>
+</html>
